@@ -1,4 +1,5 @@
 # Tarefas
+- [ ] Enviar por e-mail o link de preenchimento mensal aos estagiários selecionados, com seleção semelhante ao relatório — aguarda configuração de um domínio de envio.
 - [x] Adicionar e-mail opcional ao cadastro e à edição de estagiários, mantendo o painel compacto.
 - [x] Reunir as ações de cada estagiário num menu "..." e compactar o painel para não precisar rolar a tela.
 - [x] Ajustar “Presenças” para caber em uma linha e adicionar linhas horizontais e verticais à tabela do PDF.
