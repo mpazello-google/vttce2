@@ -1,4 +1,5 @@
 # Tarefas
+- [x] Ajustar “Presenças” para caber em uma linha e adicionar linhas horizontais e verticais à tabela do PDF.
 - [x] Gerar relatório mensal em PDF com seleção de todos ou alguns estagiários; conferir emissão, totais e telas com exemplos sem gravar dados.
 - [ ] Conferir relatório com dados reais — aguarda autorização para criar e remover estagiários temporários, pois a conta não possui cadastros.
 - [x] Concluir e verificar bloqueio de presença em dias não úteis.
