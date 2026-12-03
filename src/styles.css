@@ -155,4 +155,30 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+
+  /*
+   * Scrollbars are never visible: pages, dialogs and the attendance table still
+   * scroll with wheel, trackpad and touch, but no bar is drawn. Keep this here so
+   * every scroll container behaves the same instead of per-component fixes.
+   */
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  *::-webkit-scrollbar,
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-thumb,
+  *::-webkit-scrollbar-corner {
+    display: none;
+    width: 0;
+    height: 0;
+    background: transparent;
+  }
 }
