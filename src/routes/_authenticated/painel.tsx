@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, LogOut, Trash2, CalendarCheck, Pencil, Link2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogOut, Trash2, CalendarCheck, Pencil, Link2, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AttendanceLinkDialog } from "@/components/attendance-link-dialog";
+import { MonthlyReportDialog } from "@/components/monthly-report-dialog";
 import {
   Dialog,
   DialogContent,
@@ -145,6 +146,7 @@ function Painel() {
 
   const [editing, setEditing] = useState<Intern | null>(null);
   const [linkIntern, setLinkIntern] = useState<Intern | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", registration: "", fare: "" });
   const openEdit = (i: Intern) => {
     setEditing(i);
@@ -186,6 +188,7 @@ function Painel() {
     return { i, count, total: voucherTotal(count, i.daily_fare) };
   });
   const grand = rows.reduce((s, r) => s + r.total, 0);
+  const reportReady = interns.isSuccess && att.isSuccess && calendarReady && !interns.isFetching && !att.isFetching && !toggle.isPending && !fillBusiness.isPending && !saveIntern.isPending && !removeIntern.isPending && !addIntern.isPending;
 
   return (
     <div className="min-h-screen bg-background">
@@ -215,7 +218,7 @@ function Painel() {
               <h2 className="w-44 text-center font-serif text-xl">{MONTHS[ym.m]} {ym.y}</h2>
               <Button size="icon" variant="outline" aria-label="Próximo mês" onClick={() => shift(1)}><ChevronRight /></Button>
             </div>
-            <p className="text-sm text-muted-foreground">Clique nos dias para marcar presença. Dias não úteis em cinza. Na linha "Dias úteis", clique para marcar feriados ou pontos facultativos.</p>
+            <Button variant="outline" disabled={!reportReady || list.length === 0} onClick={() => setReportOpen(true)}><FileDown /> Relatório mensal</Button>
           </div>
 
                       <div className="overflow-x-auto">
@@ -329,6 +332,7 @@ function Painel() {
         </section>
 
         {linkIntern && <AttendanceLinkDialog key={`${linkIntern.id}-${ymKey}`} intern={linkIntern} yearMonth={ymKey} monthLabel={`${MONTHS[ym.m]} ${ym.y}`} onClose={() => setLinkIntern(null)} />}
+        {reportOpen && <MonthlyReportDialog key={ymKey} interns={list} attendance={set} year={ym.y} month={ym.m} monthLabel={`${MONTHS[ym.m]} ${ym.y}`} businessDayCount={uteis.length} ready={reportReady} onClose={() => setReportOpen(false)} />}
         <Dialog open={editing !== null} onOpenChange={(open) => { if (!open) setEditing(null); }}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>

@@ -1,5 +1,7 @@
 # Tarefas
+- [x] Gerar relatório mensal em PDF com seleção de todos ou alguns estagiários; conferir emissão, totais e telas com exemplos sem gravar dados.
+- [ ] Conferir relatório com dados reais — aguarda autorização para criar e remover estagiários temporários, pois a conta não possui cadastros.
 - [x] Concluir e verificar bloqueio de presença em dias não úteis.
 - [x] Criar links exclusivos por estagiário, mês e ano, com preenchimento sem login e acesso limitado ao próprio registro.
-- [ ] Verificar preenchimento individual e salvar as alterações.
-- [ ] Publicar o app e confirmar que os links de presença abrem no endereço publicado.
+- [ ] Verificar preenchimento individual e salvar as alterações — aguarda autorização para cadastrar registros de teste.
+- [ ] Publicar o app e confirmar que os links de presença abrem no endereço publicado — aguarda autorização para publicar.
