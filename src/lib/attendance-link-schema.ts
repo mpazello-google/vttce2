@@ -22,5 +22,5 @@ export function attendanceLinkUrl(origin: string, token: string): string {
 }
 
 export function attendanceLinkMessage(name: string, monthLabel: string, url: string): string {
-  return `Olá, ${name}!\n\nSegue seu link para preencher a presença mensal referente à competência ${monthLabel}. Registre os dias em que você esteve presente para o cálculo do vale-transporte.\n\n${url}\n\nEste link é exclusivo para o seu registro nessa competência e pode ser acessado sem login.`;
+  return `Olá, ${name}!\n\nSegue seu link para programar a presença mensal referente à competência ${monthLabel}. Este registro é feito antecipadamente: informe os dias em que você estará presente para o cálculo do vale-transporte.\n\n${url}\n\nEste link é exclusivo para a sua programação nessa competência e pode ser acessado sem login.`;
 }

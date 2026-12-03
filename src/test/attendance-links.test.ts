@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { attendanceLinkUrl, linkTokenSchema, linkWriteSchema } from "@/lib/attendance-link-schema";
+import { attendanceLinkMessage, attendanceLinkUrl, linkTokenSchema, linkWriteSchema } from "@/lib/attendance-link-schema";
 
 describe("preenchimento por link", () => {
   const token = "a9375188-89d6-4f78-b766-53fb94c67a50";
@@ -23,5 +23,23 @@ describe("endereço do link de presença", () => {
   });
   it("não duplica a barra quando o endereço já termina em barra", () => {
     expect(attendanceLinkUrl("https://outra-copia.lovable.app/", token)).toBe(`https://outra-copia.lovable.app/presenca/${token}`);
+  });
+});
+
+describe("mensagem enviada com o link", () => {
+  const url = `https://vttce2.lovable.app/presenca/a9375188-89d6-4f78-b766-53fb94c67a50`;
+  const message = attendanceLinkMessage("Ana", "Dezembro 2026", url);
+
+  it("apresenta o link como programação antecipada da presença", () => {
+    expect(message).toContain("programar a presença mensal");
+    expect(message).toContain("Este registro é feito antecipadamente");
+    expect(message).toContain("os dias em que você estará presente");
+    expect(message).not.toContain("esteve presente");
+  });
+
+  it("informa a competência e traz o link para colar no Teams ou e-mail", () => {
+    expect(message).toContain("competência Dezembro 2026");
+    expect(message).toContain(url);
+    expect(message.startsWith("Olá, Ana!")).toBe(true);
   });
 });
