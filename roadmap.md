@@ -1,4 +1,5 @@
 # Tarefas
+- [x] Adicionar e-mail opcional ao cadastro e à edição de estagiários, mantendo o painel compacto.
 - [x] Reunir as ações de cada estagiário num menu "..." e compactar o painel para não precisar rolar a tela.
 - [x] Ajustar “Presenças” para caber em uma linha e adicionar linhas horizontais e verticais à tabela do PDF.
 - [x] Gerar relatório mensal em PDF com seleção de todos ou alguns estagiários; conferir emissão, totais e telas com exemplos sem gravar dados.

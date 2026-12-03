@@ -1,0 +1,1 @@
+ALTER TABLE public.interns ADD COLUMN email text; COMMENT ON COLUMN public.interns.email IS 'Optional contact email for the intern; protected by existing owner-scoped RLS policies.';

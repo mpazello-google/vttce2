@@ -31,6 +31,7 @@ use the editor.
 
 ## App decisions
 - Data lives in Lovable Cloud tables `interns` and `attendances`, scoped per signed-in user via RLS; the browser client reads/writes directly. Why: simple internal tool, RLS enforces ownership.
+- Intern email normalization uses a shared, tested helper for creation and editing. Why: both forms persist blank contact addresses consistently.
 - Voucher (VT) math lives in `src/lib/vale-transporte.ts` with tests in `src/test/`. Why: the payment rule (present days × daily fare) must stay testable.
 - Sign-in: Google + Lovable; protected pages under `src/routes/_authenticated/`. Why: platform default.
 - Validate new attendance against the monthly calendar in both the shared client predicate and a database trigger; retain deletion of historical entries. Why: disabled controls alone cannot enforce the rule for direct writes.

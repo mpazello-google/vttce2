@@ -87,6 +87,7 @@ export type Database = {
         Row: {
           created_at: string
           daily_fare: number
+          email: string | null
           id: string
           name: string
           registration: string | null
@@ -96,6 +97,7 @@ export type Database = {
         Insert: {
           created_at?: string
           daily_fare?: number
+          email?: string | null
           id?: string
           name: string
           registration?: string | null
@@ -104,6 +106,7 @@ export type Database = {
         Update: {
           created_at?: string
           daily_fare?: number
+          email?: string | null
           id?: string
           name?: string
           registration?: string | null

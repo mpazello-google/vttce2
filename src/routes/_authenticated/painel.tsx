@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { brl, businessDays, canRegisterAttendance, daysInMonth, isoDate, parseDailyFare, voucherTotal } from "@/lib/vale-transporte";
+import { normalizeInternEmail } from "@/lib/intern-email";
 
 export const Route = createFileRoute("/_authenticated/painel")({
   head: () => ({
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/painel")({
 const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const WD = ["D","S","T","Q","Q","S","S"];
 
-type Intern = { id: string; name: string; registration: string | null; daily_fare: number };
+type Intern = { id: string; name: string; registration: string | null; email: string | null; daily_fare: number };
 
 function Painel() {
   const now = new Date();
@@ -84,7 +85,7 @@ function Painel() {
   const interns = useQuery({
     queryKey: ["interns"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("interns").select("id,name,registration,daily_fare").order("name");
+      const { data, error } = await supabase.from("interns").select("id,name,registration,email,daily_fare").order("name");
       if (error) throw error;
       return data.map((i) => ({ ...i, daily_fare: Number(i.daily_fare) })) as Intern[];
     },
@@ -131,17 +132,18 @@ function Painel() {
     onError: () => toast.error("Não foi possível marcar os dias úteis."),
   });
 
-  const [form, setForm] = useState({ name: "", registration: "", fare: "" });
+  const [form, setForm] = useState({ name: "", registration: "", email: "", fare: "" });
   const addIntern = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.from("interns").insert({
         name: form.name.trim(),
         registration: form.registration.trim() || null,
+        email: normalizeInternEmail(form.email),
         daily_fare: parseDailyFare(form.fare),
       });
       if (error) throw error;
     },
-    onSuccess: () => { setForm({ name: "", registration: "", fare: "" }); qc.invalidateQueries({ queryKey: ["interns"] }); toast.success("Estagiário cadastrado."); },
+    onSuccess: () => { setForm({ name: "", registration: "", email: "", fare: "" }); qc.invalidateQueries({ queryKey: ["interns"] }); toast.success("Estagiário cadastrado."); },
     onError: () => toast.error("Não foi possível cadastrar."),
   });
   const removeIntern = useMutation({
@@ -155,10 +157,10 @@ function Painel() {
   const [editing, setEditing] = useState<Intern | null>(null);
   const [linkIntern, setLinkIntern] = useState<Intern | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ name: "", registration: "", fare: "" });
+  const [editForm, setEditForm] = useState({ name: "", registration: "", email: "", fare: "" });
   const openEdit = (i: Intern) => {
     setEditing(i);
-    setEditForm({ name: i.name, registration: i.registration ?? "", fare: i.daily_fare.toFixed(2).replace(".", ",") });
+    setEditForm({ name: i.name, registration: i.registration ?? "", email: i.email ?? "", fare: i.daily_fare.toFixed(2).replace(".", ",") });
   };
   const saveIntern = useMutation({
     mutationFn: async () => {
@@ -168,6 +170,7 @@ function Painel() {
         .update({
           name: editForm.name.trim(),
           registration: editForm.registration.trim() || null,
+          email: normalizeInternEmail(editForm.email),
           daily_fare: parseDailyFare(editForm.fare),
         })
         .eq("id", editing.id);
@@ -344,11 +347,12 @@ function Painel() {
         <section className="border bg-card p-3">
           <h2 className="font-serif text-base">Cadastrar estagiário</h2>
           <form
-            className="mt-2 grid gap-2 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end"
+            className="mt-2 grid gap-2 md:grid-cols-[1.5fr_0.8fr_1.5fr_1.2fr_auto] md:items-end"
             onSubmit={(e) => { e.preventDefault(); if (form.name.trim()) addIntern.mutate(); }}
           >
             <div className="space-y-1.5"><Label htmlFor="name">Nome</Label><Input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div className="space-y-1.5"><Label htmlFor="reg">Matrícula</Label><Input id="reg" value={form.registration} onChange={(e) => setForm({ ...form, registration: e.target.value })} /></div>
+            <div className="min-w-0 space-y-1.5"><Label htmlFor="email">E-mail (opcional)</Label><Input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
             <div className="space-y-1.5"><Label htmlFor="fare">Valor diário (ida e volta)</Label><Input id="fare" inputMode="decimal" placeholder="10,60" value={form.fare} onChange={(e) => setForm({ ...form, fare: e.target.value })} /></div>
             <Button type="submit" disabled={addIntern.isPending}>Adicionar</Button>
           </form>
@@ -360,7 +364,7 @@ function Painel() {
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Editar estagiário</DialogTitle>
-              <DialogDescription>Altere o nome, a matrícula ou o valor diário da passagem.</DialogDescription>
+              <DialogDescription>Dados de {editing?.name}.</DialogDescription>
             </DialogHeader>
             <form
               className="space-y-4"
@@ -373,6 +377,10 @@ function Painel() {
               <div className="space-y-1.5">
                 <Label htmlFor="edit-reg">Matrícula</Label>
                 <Input id="edit-reg" value={editForm.registration} onChange={(e) => setEditForm({ ...editForm, registration: e.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="edit-email">E-mail (opcional)</Label>
+                <Input id="edit-email" type="email" autoComplete="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="edit-fare">Valor diário (ida e volta)</Label>
