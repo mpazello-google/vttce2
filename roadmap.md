@@ -1,4 +1,5 @@
 # Tarefas
+- [x] Apresentar o link de presença automaticamente e permitir copiar uma mensagem com finalidade e competência para Teams ou e-mail.
 - [ ] Enviar por e-mail o link de preenchimento mensal aos estagiários selecionados, com seleção semelhante ao relatório — aguarda configuração de um domínio de envio.
 - [x] Adicionar e-mail opcional ao cadastro e à edição de estagiários, mantendo o painel compacto.
 - [x] Reunir as ações de cada estagiário num menu "..." e compactar o painel para não precisar rolar a tela.

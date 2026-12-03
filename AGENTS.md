@@ -36,4 +36,5 @@ use the editor.
 - Sign-in: Google + Lovable; protected pages under `src/routes/_authenticated/`. Why: platform default.
 - Validate new attendance against the monthly calendar in both the shared client predicate and a database trigger; retain deletion of historical entries. Why: disabled controls alone cannot enforce the rule for direct writes.
 - Anonymous monthly attendance uses revocable random-token links and narrow security-definer RPCs through public server functions, never anonymous table grants; derive the intern, owner and month exclusively from the token. Why: recipients can access only their assigned monthly record.
+- Opening the sharing dialog reuses the monthly attendance token or creates it if absent; revocation closes the dialog and clears its cache. Why: automatic preparation must not recreate a link immediately after revocation.
 - Monthly reports use a pure, tested selection/month aggregator and lazy-loaded browser PDF export from authenticated panel data. Why: report totals stay testable without adding public data access or server-side PDF dependencies.

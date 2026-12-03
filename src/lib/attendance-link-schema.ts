@@ -20,3 +20,7 @@ export const linkAttendanceSchema = z.object({
 export function attendanceLinkUrl(origin: string, token: string): string {
   return `${origin.replace(/\/+$/, "")}/presenca/${token}`;
 }
+
+export function attendanceLinkMessage(name: string, monthLabel: string, url: string): string {
+  return `Olá, ${name}!\n\nSegue seu link para preencher a presença mensal referente à competência ${monthLabel}. Registre os dias em que você esteve presente para o cálculo do vale-transporte.\n\n${url}\n\nEste link é exclusivo para o seu registro nessa competência e pode ser acessado sem login.`;
+}
