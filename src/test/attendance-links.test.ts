@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { linkTokenSchema, linkWriteSchema } from "@/lib/attendance-link-schema";
+import { attendanceLinkUrl, linkTokenSchema, linkWriteSchema } from "@/lib/attendance-link-schema";
 
 describe("preenchimento por link", () => {
   const token = "a9375188-89d6-4f78-b766-53fb94c67a50";
@@ -12,5 +12,16 @@ describe("preenchimento por link", () => {
       .toEqual({ token, day: 3, present: true });
     expect(linkWriteSchema.safeParse({ token, day: 0, present: true }).success).toBe(false);
     expect(linkWriteSchema.safeParse({ token, day: 32, present: true }).success).toBe(false);
+  });
+});
+
+describe("endereço do link de presença", () => {
+  const token = "a9375188-89d6-4f78-b766-53fb94c67a50";
+  it("usa o endereço do próprio app, sem domínio fixo", () => {
+    expect(attendanceLinkUrl("https://outra-copia.lovable.app", token)).toBe(`https://outra-copia.lovable.app/presenca/${token}`);
+    expect(attendanceLinkUrl("http://localhost:8080", token)).toBe(`http://localhost:8080/presenca/${token}`);
+  });
+  it("não duplica a barra quando o endereço já termina em barra", () => {
+    expect(attendanceLinkUrl("https://outra-copia.lovable.app/", token)).toBe(`https://outra-copia.lovable.app/presenca/${token}`);
   });
 });

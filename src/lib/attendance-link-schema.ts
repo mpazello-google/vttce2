@@ -11,3 +11,12 @@ export const linkAttendanceSchema = z.object({
   businessDays: z.array(z.number().int()),
   presentDays: z.array(z.number().int()),
 });
+
+/**
+ * Endereço do formulário de presença. O link é sempre montado a partir do
+ * endereço do próprio app: um domínio fixo levaria o estagiário a outra cópia
+ * do projeto (por exemplo, depois de um remix).
+ */
+export function attendanceLinkUrl(origin: string, token: string): string {
+  return `${origin.replace(/\/+$/, "")}/presenca/${token}`;
+}

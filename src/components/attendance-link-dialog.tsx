@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { attendanceLinkUrl } from "@/lib/attendance-link-schema";
 
 export function AttendanceLinkDialog({ intern, yearMonth, monthLabel, onClose }: {
   intern: { id: string; name: string }; yearMonth: string; monthLabel: string; onClose: () => void;
@@ -17,7 +18,7 @@ export function AttendanceLinkDialog({ intern, yearMonth, monthLabel, onClose }:
     if (result.error) throw result.error;
     return result.data;
   } });
-  const url = link.data ? `https://vttce.lovable.app/presenca/${link.data.token}` : "";
+  const url = link.data ? attendanceLinkUrl(window.location.origin, link.data.token) : "";
   const generate = useMutation({ mutationFn: async () => {
     const result = await supabase.from("attendance_links").upsert({ intern_id: intern.id, year_month: yearMonth }, { onConflict: "intern_id,year_month", ignoreDuplicates: true });
     if (result.error) throw result.error;
