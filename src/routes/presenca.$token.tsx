@@ -17,10 +17,10 @@ const linkQuery = (token: string) => queryOptions({
 
 export const Route = createFileRoute("/presenca/$token")({
   head: () => ({ meta: [
-    { title: "Registro mensal de presença — Tribunal de Contas" },
-    { name: "description", content: "Registro individual de presença de estagiário no mês autorizado." },
-    { property: "og:title", content: "Registro mensal de presença — Tribunal de Contas" },
-    { property: "og:description", content: "Registro individual de presença no mês autorizado." },
+    { title: "Programação mensal de presença — Tribunal de Contas" },
+    { name: "description", content: "Programação individual de presença de estagiário no mês autorizado." },
+    { property: "og:title", content: "Programação mensal de presença — Tribunal de Contas" },
+    { property: "og:description", content: "Programação individual de presença no mês autorizado." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow, noarchive" },
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/presenca/$token")({
   ] }),
   loader: async ({ params, context }) => { await context.queryClient.ensureQueryData(linkQuery(params.token)); },
   component: AttendancePage,
-  errorComponent: () => <main className="mx-auto max-w-lg px-6 py-16"><h1 className="font-serif text-2xl">Não foi possível abrir o registro</h1><p className="mt-4 text-muted-foreground">Tente novamente ou solicite um novo link ao responsável.</p></main>,
+  errorComponent: () => <main className="mx-auto max-w-lg px-6 py-16"><h1 className="font-serif text-2xl">Não foi possível abrir a programação</h1><p className="mt-4 text-muted-foreground">Tente novamente ou solicite um novo link ao responsável.</p></main>,
 });
 
 function AttendancePage() {
@@ -38,7 +38,7 @@ function AttendancePage() {
   const save = useServerFn(writeLinkAttendance);
   const mutation = useMutation({
     mutationFn: (input: { day: number; present: boolean }) => save({ data: { token, ...input } }),
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["public-attendance", token] }); toast.success("Presença salva."); },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["public-attendance", token] }); toast.success("Programação salva."); },
     onError: () => { toast.error("Não foi possível salvar. Confira se o link está ativo e o dia é útil."); qc.invalidateQueries({ queryKey: ["public-attendance", token] }); },
   });
   if (!data) return <main className="mx-auto max-w-lg px-6 py-16"><h1 className="font-serif text-2xl">Link inválido ou revogado</h1><p className="mt-4 text-muted-foreground">Solicite um novo link ao responsável pelo controle de presença.</p></main>;
@@ -47,9 +47,9 @@ function AttendancePage() {
   const monthLabel = new Date(year, month, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
   const firstWeekday = new Date(year, month, 1).getDay();
   return <div className="min-h-screen bg-background">
-    <header className="bg-primary text-primary-foreground"><div className="mx-auto max-w-2xl px-6 py-6"><p className="text-sm opacity-80">Tribunal de Contas</p><h1 className="mt-1 font-serif text-2xl">Registro de presença</h1></div></header>
+    <header className="bg-primary text-primary-foreground"><div className="mx-auto max-w-2xl px-6 py-6"><p className="text-sm opacity-80">Tribunal de Contas</p><h1 className="mt-1 font-serif text-2xl">Programação de presença</h1></div></header>
     <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-      <div className="mb-6 space-y-2"><h2 className="break-words font-serif text-2xl">{data.name}</h2><p className="text-lg capitalize">{monthLabel}</p><p className="text-sm text-muted-foreground">{data.presentDays.length} dias de presença</p></div>
+      <div className="mb-6 space-y-2"><h2 className="break-words font-serif text-2xl">{data.name}</h2><p className="text-lg capitalize">{monthLabel}</p><p className="text-sm text-muted-foreground">{data.presentDays.length} dias programados</p></div>
       <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((label) => <div key={label} className="py-2 text-center text-xs font-semibold text-muted-foreground">{label}</div>)}
         {Array.from({ length: firstWeekday }, (_, index) => <div key={`empty-${index}`} />)}
@@ -61,7 +61,7 @@ function AttendancePage() {
           </Button>;
         })}
       </div>
-      <p role="status" aria-live="polite" className="mt-5 min-h-6 text-sm text-muted-foreground">{mutation.isPending ? "Salvando…" : mutation.isSuccess ? "Presença salva." : ""}</p>
+      <p role="status" aria-live="polite" className="mt-5 min-h-6 text-sm text-muted-foreground">{mutation.isPending ? "Salvando…" : mutation.isSuccess ? "Programação salva." : ""}</p>
     </main>
   </div>;
 }
