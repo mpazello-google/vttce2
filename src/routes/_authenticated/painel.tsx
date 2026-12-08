@@ -243,7 +243,10 @@ function Painel() {
               <h2 className="w-36 text-center font-serif text-base">{MONTHS[ym.m]} {ym.y}</h2>
               <Button size="icon" variant="outline" className="size-7" aria-label="Próximo mês" onClick={() => shift(1)}><ChevronRight /></Button>
             </div>
-            <Button size="sm" variant="outline" disabled={!reportReady || list.length === 0} onClick={() => setReportOpen(true)}><FileDown /> Relatório mensal</Button>
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="outline" onClick={() => { setAiResult(null); setAiOpen(true); }}><Sparkles /> Instruções do mês</Button>
+              <Button size="sm" variant="outline" disabled={!reportReady || list.length === 0} onClick={() => setReportOpen(true)}><FileDown /> Relatório mensal</Button>
+            </div>
           </div>
 
                       <div className="overflow-x-auto">
@@ -384,8 +387,8 @@ function Painel() {
               <DialogDescription>Competência {MONTHS[ym.m]} {ym.y}. Descreva feriados, recessos ou períodos de comparecimento; a IA monta o calendário.</DialogDescription>
             </DialogHeader>
             <div className="space-y-1.5">
-              <Label htmlFor="ai-text">Texto</Label>
-              <Textarea id="ai-text" rows={5} placeholder="Ex.: comparecimento presencial de 11 a 31 de janeiro; recesso de 01 a 10/01." value={aiText} onChange={(e) => { setAiText(e.target.value); setAiResult(null); }} />
+              <Label htmlFor="ai-text">Instruções do mês</Label>
+              <Textarea id="ai-text" rows={7} placeholder="Cole aqui as instruções do mês. Ex.: comparecimento presencial de 11 a 31 de janeiro; recesso de 01 a 10/01." value={aiText} onChange={(e) => { setAiText(e.target.value); setAiResult(null); }} />
             </div>
             {aiResult && (
               <div className="space-y-1 border bg-muted/40 p-2 text-sm">

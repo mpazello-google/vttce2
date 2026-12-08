@@ -11,3 +11,4 @@
 - [ ] Verificar preenchimento individual e salvar as alterações — aguarda autorização para cadastrar registros de teste.
 - [ ] Publicar o app e confirmar que os links de presença abrem no endereço publicado — aguarda autorização para publicar.
 - [x] Configurar dias úteis do mês a partir de texto interpretado pela IA
+- [ ] Botão no painel que abre uma caixa de texto para colar as instruções do mês e enviá-las para a IA.

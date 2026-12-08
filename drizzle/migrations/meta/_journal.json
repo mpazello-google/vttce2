@@ -8,6 +8,20 @@
       "when": 1796320036277,
       "tag": "0000_add_intern_email",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796728818186,
+      "tag": "0001_create_business_day_text_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796728844852,
+      "tag": "0002_deprecate_business_day_text_links",
+      "breakpoints": true
     }
   ]
 }

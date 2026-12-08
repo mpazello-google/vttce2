@@ -83,6 +83,37 @@ export type Database = {
           },
         ]
       }
+      business_day_links: {
+        Row: {
+          created_at: string
+          id: string
+          submitted_at: string | null
+          submitted_text: string | null
+          token: string
+          user_id: string
+          year_month: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          submitted_at?: string | null
+          submitted_text?: string | null
+          token?: string
+          user_id?: string
+          year_month: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          submitted_at?: string | null
+          submitted_text?: string | null
+          token?: string
+          user_id?: string
+          year_month?: string
+        }
+        Relationships: []
+      }
       interns: {
         Row: {
           created_at: string
@@ -144,7 +175,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      read_business_day_link: { Args: { p_token: string }; Returns: Json }
       read_link_attendance: { Args: { p_token: string }; Returns: Json }
+      write_business_day_text: {
+        Args: { p_text: string; p_token: string }
+        Returns: undefined
+      }
       write_link_attendance: {
         Args: { p_day: number; p_present: boolean; p_token: string }
         Returns: undefined
