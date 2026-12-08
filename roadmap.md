@@ -10,3 +10,4 @@
 - [x] Criar links exclusivos por estagiário, mês e ano, com preenchimento sem login e acesso limitado ao próprio registro.
 - [ ] Verificar preenchimento individual e salvar as alterações — aguarda autorização para cadastrar registros de teste.
 - [ ] Publicar o app e confirmar que os links de presença abrem no endereço publicado — aguarda autorização para publicar.
+- [x] Configurar dias úteis do mês a partir de texto interpretado pela IA

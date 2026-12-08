@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/dialog";
 import { brl, businessDays, canRegisterAttendance, daysInMonth, isoDate, parseDailyFare, voucherTotal } from "@/lib/vale-transporte";
 import { normalizeInternEmail } from "@/lib/intern-email";
+import { useServerFn } from "@tanstack/react-start";
+import { Sparkles } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { interpretBusinessDaysText } from "@/lib/business-days-ai.functions";
 
 export const Route = createFileRoute("/_authenticated/painel")({
   head: () => ({
@@ -81,6 +85,16 @@ function Painel() {
     const next = uteis.includes(d) ? uteis.filter((x) => x !== d) : [...uteis, d].sort((a, b) => a - b);
     saveDays.mutate(next);
   };
+
+  const interpretFn = useServerFn(interpretBusinessDaysText);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiText, setAiText] = useState("");
+  const [aiResult, setAiResult] = useState<{ days: number[]; explanation: string } | null>(null);
+  const interpret = useMutation({
+    mutationFn: () => interpretFn({ data: { text: aiText, year: ym.y, month: ym.m } }),
+    onSuccess: (r) => { if (r.ok) setAiResult({ days: r.days, explanation: r.explanation }); else toast.error(r.error); },
+    onError: () => toast.error("Não foi possível interpretar o texto agora."),
+  });
 
   const interns = useQuery({
     queryKey: ["interns"],
@@ -256,6 +270,9 @@ function Painel() {
                           <button type="button" className="underline" onClick={() => saveDays.mutate(null)}>Restaurar padrão (seg–sex)</button>
                         ) : "Padrão: segunda a sexta"}
                       </div>
+                      <button type="button" className="mt-0.5 inline-flex items-center gap-1 text-xs text-primary underline" onClick={() => { setAiResult(null); setAiOpen(true); }}>
+                        <Sparkles className="size-3" /> Configurar por texto
+                      </button>
                     </td>
                     {Array.from({ length: n }, (_, k) => k + 1).map((d) => {
                       const on = uteis.includes(d);
@@ -360,6 +377,30 @@ function Painel() {
 
         {linkIntern && <AttendanceLinkDialog key={`${linkIntern.id}-${ymKey}`} intern={linkIntern} yearMonth={ymKey} monthLabel={`${MONTHS[ym.m]} ${ym.y}`} onClose={() => setLinkIntern(null)} />}
         {reportOpen && <MonthlyReportDialog key={ymKey} interns={list} attendance={set} year={ym.y} month={ym.m} monthLabel={`${MONTHS[ym.m]} ${ym.y}`} businessDayCount={uteis.length} ready={reportReady} onClose={() => setReportOpen(false)} />}
+        <Dialog open={aiOpen} onOpenChange={setAiOpen}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Configurar dias úteis por texto</DialogTitle>
+              <DialogDescription>Competência {MONTHS[ym.m]} {ym.y}. Descreva feriados, recessos ou períodos de comparecimento; a IA monta o calendário.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5">
+              <Label htmlFor="ai-text">Texto</Label>
+              <Textarea id="ai-text" rows={5} placeholder="Ex.: comparecimento presencial de 11 a 31 de janeiro; recesso de 01 a 10/01." value={aiText} onChange={(e) => { setAiText(e.target.value); setAiResult(null); }} />
+            </div>
+            {aiResult && (
+              <div className="space-y-1 border bg-muted/40 p-2 text-sm">
+                <p>{aiResult.explanation}</p>
+                <p className="font-medium">{aiResult.days.length} dias úteis: {aiResult.days.join(", ") || "nenhum"}</p>
+              </div>
+            )}
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={interpret.isPending || aiText.trim().length < 3} onClick={() => interpret.mutate()}>
+                <Sparkles /> {interpret.isPending ? "Interpretando…" : "Interpretar"}
+              </Button>
+              <Button type="button" disabled={!aiResult} onClick={() => { if (aiResult) { saveDays.mutate(aiResult.days); setAiOpen(false); toast.success("Dias úteis aplicados."); } }}>Aplicar</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         <Dialog open={editing !== null} onOpenChange={(open) => { if (!open) setEditing(null); }}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>

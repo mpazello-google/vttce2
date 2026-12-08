@@ -26,3 +26,11 @@ describe("vale-transporte", () => {
     expect(parseDailyFare("-5")).toBe(0);
   });
 });
+
+import { sanitizeBusinessDays } from "@/lib/business-days-ai";
+describe("dias úteis interpretados pela IA", () => {
+  it("descarta dias fora do mês e repetidos, e ordena", () => {
+    expect(sanitizeBusinessDays([5, 3, 3, 0, 32, 31, 2.5], 31)).toEqual([3, 5, 31]);
+    expect(sanitizeBusinessDays([31], 30)).toEqual([]);
+  });
+});
